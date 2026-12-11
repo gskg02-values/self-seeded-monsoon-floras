@@ -40,7 +40,8 @@ Most plant photography celebrates curated beauty—cultivated beds, irrigation l
 * **Buds:** Early structural emergence and protective plant architecture.
 * **Barks:** Weathered textures, woody resilience, and micro-habitats.
 * **Foliages:** Dense, unpruned canopies and natural light interplay.
-
+  
+---
 
 * 📱 **Budget Smartphone, Honest Lens:** Every frame is captured in-situ on an everyday smartphone—zero artificial lighting, zero rendering, and zero post-processing.
 * 🖼️ **Uncropped Native Proportions:** Dynamic shortest-column masonry containers adapt to each photograph's exact aspect ratio edge-to-edge without cropping.
