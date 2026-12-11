@@ -1,0 +1,117 @@
+/* ==========================================================================
+   SITE CONFIGURATION, CATEGORY FOLDERS, SEO ALT HELPER & METADATA
+   ========================================================================== */
+
+const SITE_CONFIG = {
+  // Root image folder (still scanned as a fallback if images sit outside subfolders)
+  imageFolder: 'images/',
+  scanRootFolder: true,
+
+  // Auto-scanned category subfolders:
+  // Save 1.jpg, 2.jpg, 3.jpg ... inside each respective folder.
+  categories: [
+    { key: 'flowers',  label: 'Flowers',  folder: 'images/flowers/'  },
+    { key: 'leaves',   label: 'Leaves',   folder: 'images/leaves/'   },
+    { key: 'foliages', label: 'Foliages', folder: 'images/foliages/' },
+    { key: 'others',   label: 'Others',   folder: 'images/others/'   },
+  ],
+
+  // Supported naming sequence per folder: 1.jpg, 2.jpg, ... 1000.jpg
+  imageExtension: '.jpg',
+  maxImagesPerCategory: 1000,
+
+  // Progressive discovery per folder per scroll batch
+  batchSizePerCategory: 12,
+
+  // Stops scanning a folder after this many consecutive missing filenames
+  // (Allows small gaps if you delete an image like 14.jpg)
+  consecutiveMissLimit: 6,
+
+  // Automatically check folders for newly saved images every 30 seconds (0 = off)
+  autoPollIntervalMs: 30000,
+
+  // Visual assets stored in `assets/`
+  assets: {
+    logo: 'assets/logo.png',
+    heroBg: 'assets/hero.jpg',
+    visionBg: 'assets/vision-bg.jpg',
+    missionBg: 'assets/mission-bg.jpg',
+  },
+
+  // Automatic SEO Alt-Text Templates (Self-Seeded 4-Season Monsoon Flora)
+  seo: {
+    brandName: 'Beyond Sustainability — The Continuity',
+    creditText: 'Photo: Beyond Sustainability — The Continuity (In-Situ Nature Archive)',
+    archiveContext: '2-year 4-season monsoon documentation of self-seeded flora',
+    categorySubjects: {
+      flowers:  'self-seeded wild flower blooming naturally in monsoon season',
+      leaves:   'self-seeded spontaneous plant leaf and natural venation',
+      foliages: 'self-seeded wild plant foliage thriving across seasonal monsoons',
+      others:   'self-seeded seasonal flora, soil and living monsoon habitat',
+    },
+  },
+
+  // Optional: Connect a lightweight backend/Cloudflare Worker/Firebase URL
+  // for global download counts across all visitors. Leave blank for localStorage.
+  downloadCounterEndpoint: '',
+};
+
+const SITE_CONTENT = {
+  heroEyebrow: 'IN-SITU FIELD ARCHIVE · RAW & UNEDITED',
+  heroTitle: 'NATURE STOCK IMAGES',
+  heroSubtitle:
+    'Raw, unedited photographs of self-seeded plants grown and blooming naturally across all four monsoon seasons—documented over two years and offered freely for educators, researchers, creators and stewards of the Earth.',
+  heroTier2:
+    'Self-Seeded Monsoon Flora · 2-Year 4-Season Documentation · Budget Smartphone Captures · Aligned with UNESCO ESD & UN SDG 12',
+
+  aboutLead:
+    'Collected over nearly two years across all four seasonal monsoon cycles, every photograph in this archive documents self-seeded plants that emerged and bloomed on their own—captured raw on a budget smartphone with zero expensive cameras and zero rendering or polishing software.',
+
+  visionText:
+    'A world where authentic ecological documentation belongs to everyone—cultivating deeper reverence, scientific clarity and intergenerational continuity with the natural Earth while bringing nature close to humanity at near-zero cost.',
+
+  missionText:
+    'To inspire a daily habit of observing nature right where we are—without needing to travel far—by noticing the self-seeded plants, flowers, leaves, foliages, trees and soil emerging across seasons around us and developing a green mindset that extends our individual contribution towards saving our planet. To document, preserve and openly share raw in-situ nature imagery—empowering classrooms, researchers, creators and communities to tell truthful stories that safeguard biodiversity beyond sustainability.',
+
+  footerQuote:
+    '“We do not inherit the Earth from our ancestors; we hold its continuity in trust for every living form yet to arrive.”',
+};
+
+/**
+ * OPTIONAL METADATA OVERRIDES
+ * You do NOT need to add entries here for images to appear or get SEO alt text.
+ * Any numbered image saved in `images/flowers/`, `images/leaves/`, `images/foliages/`,
+ * or `images/others/` auto-loads into its category with full monsoon flora alt text.
+ */
+const IMAGE_METADATA = {
+  // Subfolder examples:
+  // 'flowers/1':  { title: 'Northeast Monsoon Wild Bloom', location: 'Tamil Nadu' },
+  // 'leaves/1':   { title: 'Spontaneous Seedling Leaf Veins', location: 'Tamil Nadu' },
+  // 'foliages/1': { title: 'Rain-Fed Self-Seeded Canopy', location: 'Tamil Nadu' },
+  // 'others/1':   { title: 'Monsoon Soil & Moss Regeneration', location: 'Tamil Nadu' },
+};
+
+/**
+ * AUTOMATIC SEO ALT-TEXT HELPER
+ * Builds descriptive, search-friendly alt text highlighting self-seeded plants
+ * documented across all 4 monsoon seasons over 2 years.
+ */
+function buildSeoAltText({ id, category, orientation, customTitle = '', location = '', customAlt = '' }) {
+  if (customAlt && customAlt.trim()) {
+    return customAlt.trim();
+  }
+
+  const seo = SITE_CONFIG.seo || {};
+  const subjects = seo.categorySubjects || {};
+  const subject = subjects[category] || 'self-seeded in-situ nature photograph';
+  const archiveContext = seo.archiveContext || '2-year 4-season monsoon documentation of self-seeded flora';
+  const paddedId = String(id).padStart(3, '0');
+  const frameNote = orientation ? `${orientation} frame` : 'native frame';
+  const placeNote = location ? ` observed in ${location}` : '';
+
+  if (customTitle && customTitle.trim()) {
+    return `${customTitle.trim()} — raw unedited ${subject}${placeNote} (${frameNote}), ${archiveContext} by Beyond Sustainability`;
+  }
+
+  return `Raw unedited ${subject}${placeNote} (${frameNote}) — ${archiveContext} #${paddedId}, unpolished smartphone capture by Beyond Sustainability`;
+}
