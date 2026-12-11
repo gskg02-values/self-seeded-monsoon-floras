@@ -19,6 +19,29 @@ True environmental stewardship starts with mindset and everyday observation—no
 
 ### ✨ What Makes This Archive Unique
 
+# Self-Seeded Monsoon Flora: A 2-Year Unedited Archive
+
+> *"Not planted. Not watered. Not staged. Simply observed."*
+
+An open visual archive of **500+ raw, in-situ photographs** documenting spontaneous, self-seeded plants emerging, growing, and blooming naturally across **four monsoon seasons over two years**.
+
+
+Most plant photography celebrates curated beauty—cultivated beds, irrigation lines, pruned stems, and studio-style lighting. This project documents the exact opposite: **unassisted ecological regeneration**.
+
+* **100% Spontaneous Germination:** Every leaf, bud, bark, and bloom in this archive arrived on its own—carried by wind, birds, rain, or dormant soil seed banks—without human planting or watering rigs.
+* **4-Season Monsoon Phenology:** Captured continuously across two full annual cycles, tracing how wild flora responds to shifting monsoon rains, humidity, and dry spells.
+* **Architectural Honesty:** From spiraling buds to weathered bark and wild foliage, every frame showcases the raw structural geometry of self-sustaining nature.
+* **Strictly Unedited & In-Situ:** Photographed exclusively in natural ambient light with zero cropping tricks, zero color grading, zero staging, and zero AI rendering.
+
+
+## Visual Categories
+* **Flowers:** Spontaneous blooms and wild pollination cycles across monsoon transitions.
+* **Leaves:** Unedited venation, rain-washed surfaces, and natural senescence.
+* **Buds:** Early structural emergence and protective plant architecture.
+* **Barks:** Weathered textures, woody resilience, and micro-habitats.
+* **Foliages:** Dense, unpruned canopies and natural light interplay.
+
+
 * 📱 **Budget Smartphone, Honest Lens:** Every frame is captured in-situ on an everyday smartphone—zero artificial lighting, zero rendering, and zero post-processing.
 * 🖼️ **Uncropped Native Proportions:** Dynamic shortest-column masonry containers adapt to each photograph's exact aspect ratio edge-to-edge without cropping.
 * 🌺 **Dual Live Filtering & Telemetry:** Filter simultaneously by **Garden Category** (`Flowers`, `Leaves`, `Plants`, `Others`) and **Frame Orientation** (`Landscape`, `Portrait`, `Square`) with real-time loaded and download counters.
@@ -63,3 +86,11 @@ project-root/
     ├── hero.jpg            # Full-bleed landscape hero backdrop
     ├── vision-bg.jpg       # Vision banner backdrop
     └── mission-bg.jpg      # Mission banner backdrop
+
+
+
+## Citation & Educational Use
+All photographs are original 2-year field observations by **[Siva]**. Educators, ecologists, students, and nature enthusiasts are welcome to explore and reference this archive for biodiversity literacy and non-commercial study with attribution.
+
+
+
