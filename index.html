@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nature Stock Images — Beyond Sustainability | The Continuity</title>
+  <meta name="description" content="Raw, unedited in-situ nature photographs offered freely for educators, researchers, creators, and stewards of the Earth." />
+
+  <!-- Editorial Serif + Modern Sans + Brand Montserrat + Telemetry Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body id="top">
+
+  <!-- ================= TOP HEADER (LOGO + TAGLINE + HIGHLIGHTED COUNTERS) ================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- Top-Left Standardized Circular Logo + Below Text -->
+      <a href="#top" class="brand-lockup" aria-label="Beyond Sustainability — The Continuity">
+        <div class="logo-slot" id="logo-slot">
+          <img src="assets/logo.png" alt="Logo Mark" class="logo-img" id="brand-logo" />
+          <svg class="logo-fallback" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" stroke="currentColor" stroke-width="1.4" opacity="0.65"/>
+            <path d="M24 36C24 25 30 16 37 13C34 22 29 29 24 36Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M24 36C24 27 19 20 12 17C14 25 19 31 24 36Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="24" y1="36" x2="24" y2="41" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-primary">BEYOND SUSTAINABILITY</span>
+          <span class="brand-secondary">THE CONTINUITY</span>
+        </div>
+      </a>
+
+      <!-- Navigation (About -> Vision -> Mission -> Archives) -->
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="#about">About</a>
+        <a href="#vision">Vision</a>
+        <a href="#mission">Mission</a>
+        <a href="#archive">Archives</a>
+      </nav>
+
+      <!-- Highlighted Live Counters HUD -->
+      <div class="telemetry-bar" aria-live="polite">
+        <div class="counter-pill counter-pill--loaded" title="Live count of images discovered and loaded">
+          <span class="pulse-dot"></span>
+          <span class="counter-label">LOADED</span>
+          <span class="counter-value" id="loaded-counter">0</span>
+        </div>
+        <div class="counter-pill counter-pill--downloads" title="Live count of image downloads">
+          <svg class="counter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+          </svg>
+          <span class="counter-label">DOWNLOADS</span>
+          <span class="counter-value" id="download-counter">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= LANDSCAPE HERO WITH OVERLAY ================= -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="hero-bg" role="img" aria-label="In-situ nature landscape photograph"></div>
+    <div class="hero-scrim"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow" id="hero-eyebrow">IN-SITU FIELD ARCHIVE · RAW &amp; UNEDITED</p>
+      <h1 class="hero-title" id="hero-title">NATURE STOCK IMAGES</h1>
+      <p class="hero-subtitle" id="hero-subtitle">
+        Raw, unedited in-situ nature photographs offered freely for educators, researchers, creators, and stewards of the Earth.
+      </p>
+      <p class="hero-tier2" id="hero-tier2">
+        Zero AI · Zero staging · Zero post-processing · Lightweight &le;300 KB captures preserved in their native proportions
+      </p>
+
+      <div class="hero-actions">
+        <a href="#about" class="btn-primary">What Makes This Unique</a>
+        <a href="#archive" class="btn-ghost">Jump to Archives</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll-cue" aria-hidden="true">
+      <span>SCROLL TO EXPLORE</span>
+      <span class="scroll-line"></span>
+    </div>
+  </section>
+
+  <!-- ================= 01 / ABOUT THIS SPACE — WHAT'S UNIQUE ================= -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="section-header-split">
+        <div>
+          <span class="section-tag">01 / ABOUT THIS SPACE</span>
+          <h2 class="section-heading">What’s Unique</h2>
+        </div>
+        <p class="section-lead" id="about-lead">
+          Every photograph in this archive is a raw, unedited, zero-rendered record of the natural world—captured strictly on a budget smartphone. No expensive cameras and no polishing or rendering software were used; each frame stands exactly as nature presented itself in the moment.
+        </p>
+      </div>
+
+      <div class="unique-grid" id="unique-grid">
+        <article class="unique-card">
+          <span class="card-index">01</span>
+          <h3>Budget Smartphone, Honest Lens</h3>
+          <p>Captured entirely on an everyday smartphone with zero rendering or digital polishing—proving authentic documentation needs attentive eyes, not costly gear.</p>
+        </article>
+        <article class="unique-card">
+          <span class="card-index">02</span>
+          <h3>Uncropped Native Frame</h3>
+          <p>Dynamic containers adapt to each photograph's exact geometry, honoring the original composition edge-to-edge without synthetic alteration.</p>
+        </article>
+        <article class="unique-card">
+          <span class="card-index">03</span>
+          <h3>Near-Zero Carbon Footprint</h3>
+          <p>Built with lightweight static code and compact archival files to keep energy consumption, bandwidth, and digital carbon footprint near zero.</p>
+        </article>
+        <article class="unique-card">
+          <span class="card-index">04</span>
+          <h3>Open Commons at Near-Zero Cost</h3>
+          <p>Freely accessible to educators, students, researchers, and creators—bringing nature-based knowledge and sustainability education to everyone.</p>
+        </article>
+      </div>
+
+      <!-- Global UNESCO ESD & UN SDG 12 Alignment Strip -->
+      <div class="sdg-alignment-box" aria-label="UNESCO ESD and UN SDG 12 Alignment">
+        <div class="sdg-badge-col">
+          <span class="sdg-kicker">GLOBAL FRAMEWORK ALIGNMENT</span>
+          <h3 class="sdg-heading">UNESCO ESD &amp; UN SDG 12</h3>
+          <span class="sdg-subtag">RESPONSIBLE CONSUMPTION &amp; PRODUCTION</span>
+        </div>
+        <div class="sdg-details-col">
+          <p>
+            <strong>UNESCO Education for Sustainable Development (ESD):</strong> Equips learners and communities with the ecological awareness, critical thinking, and values required to become active stewards of the Earth.
+          </p>
+          <p>
+            <strong>UN SDG 12 — Responsible Consumption &amp; Production:</strong> Demonstrates mindful digital and material stewardship by eliminating resource-heavy camera gear, energy-intensive rendering pipelines, and commercial waste.
+          </p>
+        </div>
+      </div>
+
+      <!-- UNESCO ESD for 2030: 5 Priority Action Areas Contribution -->
+      <div class="esd-priorities-wrap" aria-label="Contribution to UNESCO ESD 5 Priority Action Areas">
+        <div class="esd-priorities-header">
+          <span class="sdg-kicker">UNESCO ESD FOR 2030 ROADMAP</span>
+          <h3 class="esd-priorities-title">How This Archive Contributes to the 5 Priority Action Areas</h3>
+        </div>
+
+        <div class="esd-grid">
+          <article class="esd-card">
+            <span class="esd-num">AREA 01</span>
+            <h4>Advancing Policy</h4>
+            <p>Models zero-cost, low-carbon open educational infrastructure that schools and local bodies can adopt without licensing barriers.</p>
+          </article>
+
+          <article class="esd-card">
+            <span class="esd-num">AREA 02</span>
+            <h4>Transforming Learning Environments</h4>
+            <p>Connects classrooms directly with authentic local biodiversity, encouraging learners to study and care for living ecosystems around them.</p>
+          </article>
+
+          <article class="esd-card">
+            <span class="esd-num">AREA 03</span>
+            <h4>Building Capacities of Educators</h4>
+            <p>Equips teachers and trainers with raw, unmanipulated field visuals of flowers, leaves, foliages and plants to teach ecology and critical observation.</p>
+          </article>
+
+          <article class="esd-card">
+            <span class="esd-num">AREA 04</span>
+            <h4>Empowering &amp; Mobilizing Youth</h4>
+            <p>Proves that meaningful nature documentation needs attentive eyes—not expensive gear—inspiring youth to observe and protect local habitats.</p>
+          </article>
+
+          <article class="esd-card">
+            <span class="esd-num">AREA 05</span>
+            <h4>Accelerating Local-Level Actions</h4>
+            <p>Roots sustainability in everyday neighborhood gardens and flora, turning daily observation into tangible community stewardship.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 / VISION ON TOP OF BG IMAGE ================= -->
+  <section class="statement-banner statement-banner--vision" id="vision">
+    <div class="banner-bg" id="vision-bg" role="img" aria-label="Nature backdrop for Vision"></div>
+    <div class="banner-scrim"></div>
+    <div class="container banner-content">
+      <span class="section-tag">02 / THE HORIZON</span>
+      <h2 class="banner-title">VISION</h2>
+      <p class="banner-copy" id="vision-text">
+        A world where authentic ecological documentation belongs to everyone—cultivating deeper reverence, scientific clarity, and intergenerational continuity with the natural Earth while bringing nature close to humanity at near-zero cost.
+      </p>
+      <p class="banner-subcopy">
+        The purpose of this archive is to cultivate Green Thinking for developing Green Skills—beginning with attitude and mindset first.
+      </p>
+
+      <div class="manifesto-equations" aria-label="Core Philosophy">
+        <div class="manifesto-pill manifesto-pill--primary">
+          GREEN THINKING BEFORE GREEN SKILLS
+        </div>
+        <div class="manifesto-pill manifesto-pill--equation">
+          SEEING &middot; FEELING &middot; UNDERSTANDING = RESPONSIBLE ACTION
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 / MISSION ON TOP OF BG IMAGE ================= -->
+  <section class="statement-banner statement-banner--mission" id="mission">
+    <div class="banner-bg" id="mission-bg" role="img" aria-label="Nature backdrop for Mission"></div>
+    <div class="banner-scrim"></div>
+    <div class="container banner-content">
+      <span class="section-tag">03 / THE PURPOSE</span>
+      <h2 class="banner-title">MISSION</h2>
+      <p class="banner-copy" id="mission-text">
+        To inspire a daily habit of observing nature right where we are—without needing to travel far—by noticing the plants, flowers, leaves, foliages, soil and trees surrounding us and developing a green mindset that extends our individual contribution toward saving our planet.
+      </p>
+      <p class="banner-subcopy">
+        Operating with lightweight code and a near-zero carbon footprint, this initiative makes nature-based knowledge, scientific understanding, and sustainability education freely accessible to everyone—cultivating environmental awareness, critical thinking, and responsible action.
+      </p>
+
+      <div class="manifesto-equations">
+        <div class="manifesto-pill manifesto-pill--sdg">
+          ALIGNED WITH UNESCO ESD &amp; UN SDG 12 &middot; RESPONSIBLE CONSUMPTION &amp; PRODUCTION
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 / DYNAMIC NATURE ARCHIVES (LAST) ================= -->
+  <main class="archive-section" id="archive">
+    <div class="container">
+      <div class="archive-toolbar">
+        <!-- Row 1: Title + Search + Sync -->
+        <div class="archive-toolbar-top">
+          <div class="toolbar-left">
+            <span class="section-tag">04 / LIVING REPOSITORY</span>
+            <h2 class="section-heading">In-Situ Field Captures</h2>
+            <p class="archive-status" id="archive-status">Scanning image repositories...</p>
+          </div>
+
+          <div class="toolbar-utilities">
+            <!-- Jump / Search -->
+            <div class="search-box">
+              <input type="text" id="search-input" placeholder="Find #ID, category or title..." aria-label="Search images by ID, category or title" />
+            </div>
+
+            <!-- Manual Rescan for Newly Saved Files -->
+            <button class="btn-scan" id="rescan-btn" title="Check category folders for newly saved images">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+              <span>Sync Folder</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Dual Filter Bar (Categories + Orientations with Live Counters) -->
+        <div class="archive-filter-bar">
+          <!-- Garden Category Filters -->
+          <div class="filter-section">
+            <span class="filter-section-label">CATEGORY</span>
+            <div class="filter-group" role="tablist" aria-label="Filter by nature category">
+              <button class="filter-btn is-active" data-category="all" role="tab" aria-selected="true">
+                <span class="filter-label">All</span>
+                <span class="filter-count" id="count-cat-all">0</span>
+              </button>
+              <button class="filter-btn" data-category="flowers" role="tab" aria-selected="false">
+                <span class="filter-label">Flowers</span>
+                <span class="filter-count" id="count-cat-flowers">0</span>
+              </button>
+              <button class="filter-btn" data-category="leaves" role="tab" aria-selected="false">
+                <span class="filter-label">Leaves</span>
+                <span class="filter-count" id="count-cat-leaves">0</span>
+              </button>
+              <button class="filter-btn" data-category="foliages" role="tab" aria-selected="false">
+                <span class="filter-label">Foliages</span>
+                <span class="filter-count" id="count-cat-foliages">0</span>
+              </button>
+              <button class="filter-btn" data-category="others" role="tab" aria-selected="false">
+                <span class="filter-label">Others</span>
+                <span class="filter-count" id="count-cat-others">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Frame Orientation Filters -->
+          <div class="filter-section">
+            <span class="filter-section-label">FRAME</span>
+            <div class="filter-group filter-group--orientation" role="tablist" aria-label="Filter by frame orientation">
+              <button class="filter-btn filter-btn--ori is-active" data-orientation="all" role="tab" aria-selected="true">
+                <span class="filter-label">All</span>
+                <span class="filter-count" id="count-ori-all">0</span>
+              </button>
+              <button class="filter-btn filter-btn--ori" data-orientation="landscape" role="tab" aria-selected="false">
+                <span class="filter-label">Landscape</span>
+                <span class="filter-count" id="count-ori-landscape">0</span>
+              </button>
+              <button class="filter-btn filter-btn--ori" data-orientation="portrait" role="tab" aria-selected="false">
+                <span class="filter-label">Portrait</span>
+                <span class="filter-count" id="count-ori-portrait">0</span>
+              </button>
+              <button class="filter-btn filter-btn--ori" data-orientation="square" role="tab" aria-selected="false">
+                <span class="filter-label">Square</span>
+                <span class="filter-count" id="count-ori-square">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zero-Crop Shortest-Column Masonry Grid -->
+      <div class="masonry-grid" id="masonry-grid" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="empty-state">
+        <p class="empty-title" id="empty-title">No numbered images detected yet.</p>
+        <p class="empty-copy" id="empty-copy">
+          Save your photographs as <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> ... inside
+          <code>images/flowers/</code>, <code>images/leaves/</code>, <code>images/foliages/</code>, or
+          <code>images/others/</code>, then click <strong>Sync Folder</strong>.
+        </p>
+      </div>
+
+      <!-- Progressive Loader / Infinite Scroll Sentinel -->
+      <div class="load-more-wrap" id="load-more-wrap">
+        <div class="loader-ring hidden" id="loader-ring" aria-label="Loading more images"></div>
+        <button class="btn-load-more hidden" id="load-more-btn">Load Next Batch</button>
+        <div id="scroll-sentinel" aria-hidden="true"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER WITH ATTRIBUTION, QUOTE, BACK TO TOP & COPYRIGHT ================= -->
+  <footer class="site-footer">
+    <a href="#top" class="back-to-top" aria-label="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 19V5m0 0l-6 6m6-6l6 6"/>
+      </svg>
+      <span>BACK TO TOP</span>
+    </a>
+
+    <div class="container footer-inner">
+      <!-- Open Usage & Attribution Guide -->
+      <div class="attribution-box" aria-label="Usage and Attribution Guidelines">
+        <span class="attribution-badge">OPEN COMMONS · FREE TO USE</span>
+        <p class="attribution-text">
+          All photographs are free for classrooms, research, and creative projects (no commercial resale). When sharing, please include the credit line below:
+        </p>
+        <div class="attribution-copy-row">
+          <code id="credit-line-text">Photo: Beyond Sustainability — The Continuity (In-Situ Nature Archive)</code>
+          <button type="button" class="btn-copy-credit" id="copy-credit-btn">Copy Credit</button>
+        </div>
+      </div>
+
+      <blockquote class="footer-quote" id="footer-quote">
+        “We do not inherit the Earth from our ancestors; we hold its continuity in trust for every living form yet to arrive.”
+      </blockquote>
+      <div class="footer-rule"></div>
+      <p class="footer-copyright">
+        &copy; Copyright 2026 | FOR PLANET. FOR FUTURE. FOR LEGACY. FOR CONTINUITY.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================= FULLSCREEN ZOOM LIGHTBOX ================= -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image inspection viewer">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+
+    <div class="lightbox-topbar">
+      <div class="lightbox-meta">
+        <span class="lightbox-id" id="lb-id">FLOWERS · #001</span>
+        <span class="lightbox-title" id="lb-title">In-Situ Capture</span>
+        <span class="lightbox-dims" id="lb-dims"></span>
+      </div>
+
+      <div class="lightbox-controls">
+        <button class="lb-btn" id="lb-zoom-out" title="Zoom Out (-)">&minus;</button>
+        <span class="lb-zoom-level" id="lb-zoom-level">100%</span>
+        <button class="lb-btn" id="lb-zoom-in" title="Zoom In (+)">+</button>
+        <button class="lb-btn lb-btn--download" id="lb-download" title="Download Original">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+          </svg>
+          <span>Download</span>
+        </button>
+        <button class="lb-btn lb-btn--close" id="lb-close" title="Close (Esc)">&times;</button>
+      </div>
+    </div>
+
+    <button class="lb-nav lb-nav--prev" id="lb-prev" aria-label="Previous image">&#8249;</button>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img src="" alt="" id="lb-image" class="lb-image" />
+    </div>
+    <button class="lb-nav lb-nav--next" id="lb-next" aria-label="Next image">&#8250;</button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/datas.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
