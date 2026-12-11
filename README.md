@@ -11,7 +11,7 @@ An open-access living repository of authentic nature photographs captured strict
 ### 🌱 Core Philosophy
 
 > **GREEN THINKING BEFORE GREEN SKILLS**  
-> **SEEING · FEELING · UNDERSTANDING = RESPONSIBLE ACTION**
+> **SEEING + FEELING + UNDERSTANDING = RESPONSIBLE ACTION**
 
 True environmental stewardship starts with mindset and everyday observation—not expensive gear. By noticing the flowers, leaves, soil, and plants right outside our doors, ordinary observation grows into scientific curiosity and responsible action.
 
