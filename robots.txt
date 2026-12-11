@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gskg02-values.github.io/self-seeded-monsoon-floras/sitemap.xml
