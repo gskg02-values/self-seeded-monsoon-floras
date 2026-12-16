@@ -59,8 +59,8 @@ const SITE_CONFIG = {
 const SITE_CONTENT = {
   heroEyebrow: 'IN-SITU FIELD ARCHIVE · RAW & UNEDITED',
   heroTitle: 'NATURE STOCK IMAGES',
-  heroSubtitle:
-    'Raw, unedited photographs of self-seeded plants grown and blooming naturally across all four monsoon seasons—documented over two years and offered freely for educators, researchers, creators and stewards of the Earth.',
+heroSubtitle:
+    'Raw, unedited photographs of self-seeded plants grown and blooming naturally across all four monsoon seasons—offered freely for educators, researchers, creators and stewards of the Earth. Every image herein holds wisdom beyond visual beauty: SEE, OBSERVE, UNDERSTAND, LEARN and APPLY.',
   heroTier2:
     'Self-Seeded Monsoon Flora · 2-Year 4-Season Documentation · Budget Smartphone Captures · Aligned with UNESCO ESD & UN SDG 12',
 
