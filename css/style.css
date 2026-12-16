@@ -1606,6 +1606,108 @@ input {
 }
 
 
+/* ==========================================================================
+   04 / ABOUT THE AUTHOR SECTION (90-DEGREE ARCHITECTURAL EDITORIAL)
+   ========================================================================== */
+.author-section {
+  padding: 6.5rem 0;
+  background: linear-gradient(180deg, #0b0908 0%, var(--bg-obsidian) 100%);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.author-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.45fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.author-aside {
+  padding: 2.2rem 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--accent-honey);
+}
+
+.author-subtitle {
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-earth);
+  line-height: 1.6;
+}
+
+.author-pillars {
+  list-style: none;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.author-pillars li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pillar-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--accent-warm);
+}
+
+.pillar-value {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.author-story {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.author-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  line-height: 1.42;
+  color: var(--text-primary);
+}
+
+.author-story p:not(.author-lead) {
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.author-closing {
+  margin-top: 0.5rem;
+  padding: 1.4rem 1.65rem;
+  background: linear-gradient(135deg, rgba(108, 29, 27, 0.22) 0%, rgba(110, 71, 21, 0.18) 100%);
+  border: 1px solid rgba(229, 185, 118, 0.35);
+  border-left: 4px solid var(--accent-honey);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+@media (max-width: 960px) {
+  .author-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+
 
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
