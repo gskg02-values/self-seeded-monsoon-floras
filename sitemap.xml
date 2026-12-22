@@ -4,7 +4,66 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/</loc>
-    <lastmod>2026-12-11</lastmod>
-
+    <lastmod>2026-12-22</lastmod>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/1.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/2.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/3.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/4.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/5.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/6.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/7.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/8.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/9.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/10.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/11.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/12.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/13.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/14.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/15.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/16.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/17.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/18.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/19.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://gskg02-values.github.io/self-seeded-monsoon-floras/images/flowers/20.webp</image:loc>
+    </image:image>
   </url>
 </urlset>
