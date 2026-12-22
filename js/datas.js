@@ -8,7 +8,7 @@ const SITE_CONFIG = {
   scanRootFolder: true,
 
   // Auto-scanned category subfolders:
-  // Save 1.jpg, 2.jpg, 3.jpg ... inside each respective folder.
+  // Save 1.webp, 2.webp, 3.webp ... inside each respective folder.
   categories: [
     { key: 'flowers',  label: 'Flowers',  folder: 'images/flowers/'  },
     { key: 'leaves',   label: 'Leaves',   folder: 'images/leaves/'   },
@@ -16,21 +16,24 @@ const SITE_CONFIG = {
     { key: 'others',   label: 'Others',   folder: 'images/others/'   },
   ],
 
-  // Supported naming sequence per folder: 1.jpg, 2.jpg, ... 1000.jpg
-  imageExtension: '.jpg',
+  // Supported naming sequence per folder: 1.webp, 2.webp, ... 300.webp (up to 1000.webp)
+  imageExtension: '.webp',
   maxImagesPerCategory: 1000,
 
-  // Progressive discovery per folder per scroll batch
-  batchSizePerCategory: 12,
+  // Rapid background discovery chunk per folder (updates LOADED & category tabs quickly)
+  scanChunkSize: 20,
+
+  // Number of cards painted into the masonry grid per scroll batch (prevents browser lag)
+  renderBatchSize: 24,
 
   // Stops scanning a folder after this many consecutive missing filenames
-  // (Allows small gaps if you delete an image like 14.jpg)
-  consecutiveMissLimit: 6,
+  // (Allows gaps if you delete/skip several numbers)
+  consecutiveMissLimit: 15,
 
-  // Automatically check folders for newly saved images every 30 seconds (0 = off)
-  autoPollIntervalMs: 30000,
+  // Automatically check folders for newly saved images every 15 seconds (0 = off)
+  autoPollIntervalMs: 15000,
 
-  // Visual assets stored in `assets/`
+  // Visual assets stored in `assets/` (update to .webp here only if you convert these too)
   assets: {
     logo: 'assets/logo.png',
     heroBg: 'assets/hero.jpg',
@@ -54,12 +57,19 @@ const SITE_CONFIG = {
   // Optional: Connect a lightweight backend/Cloudflare Worker/Firebase URL
   // for global download counts across all visitors. Leave blank for localStorage.
   downloadCounterEndpoint: '',
+
+// Live global visitor counter endpoint for GitHub Pages.
+  // Supports a free GoatCounter JSON endpoint (e.g. 'https://yourcode.goatcounter.com/counter/TOTAL.json')
+  // OR a Cloudflare Worker returning { count: 123 }. Leave blank for automatic local session counting.
+  visitorCounterEndpoint: '',
+
+
 };
 
 const SITE_CONTENT = {
   heroEyebrow: 'IN-SITU FIELD ARCHIVE · RAW & UNEDITED',
   heroTitle: 'NATURE STOCK IMAGES',
-heroSubtitle:
+  heroSubtitle:
     'Raw, unedited photographs of self-seeded plants grown and blooming naturally across all four monsoon seasons—offered freely for educators, researchers, creators and stewards of the Earth. Every image herein holds wisdom beyond visual beauty: SEE, OBSERVE, UNDERSTAND, LEARN and APPLY.',
   heroTier2:
     'Self-Seeded Monsoon Flora · 2-Year 4-Season Documentation · Budget Smartphone Captures · Aligned with UNESCO ESD & UN SDG 12',

@@ -1,11 +1,14 @@
 /* ==========================================================================
-   NATURE STOCK IMAGES — CATEGORY & ORIENTATION AUTO-DISCOVERY + SEO TELEMETRY
+   NATURE STOCK IMAGES — FAST FULL-FOLDER DISCOVERY + LAZY MASONRY RENDERING
    ========================================================================== */
 
 (() => {
   'use strict';
 
   const STORAGE_KEY_DOWNLOADS = 'continuity_nature_downloads_v1';
+  const STORAGE_KEY_VISITORS = 'continuity_nature_visitors_v1';
+  const SESSION_KEY_VISITED = 'continuity_nature_session_counted_v1';
+
 
   const DEFAULT_CATEGORIES = [
     { key: 'flowers',  label: 'Flowers',  folder: 'images/flowers/'  },
@@ -15,20 +18,27 @@
   ];
 
   const ORIENTATION_LABELS = {
-    all: 'All Frames',
     landscape: 'Landscape',
     portrait: 'Portrait',
     square: 'Square',
   };
 
-  const state = {
-    sources: [],           // Per-folder scanning trackers
-    isScanning: false,
+  let canUseHead =
+    window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-    photos: [],            // { uid, id, category, categoryLabel, src, width, height, orientation, title, alt, location }
-    filteredPhotos: [],
-    activeCategory: 'all',
-    activeOrientation: 'all',
+  const state = {
+    sources: [],             // Per-folder discovery trackers
+    discoveredUids: new Set(),
+    isDiscovering: false,
+    isRendering: false,
+    renderGeneration: 0,
+
+    photos: [],              // Full discovered catalog across all folders
+    filteredPhotos: [],      // Currently matching photos for active filters
+    renderedCount: 0,        // How many of filteredPhotos are currently in the DOM
+
+    activeCategory: 'flowers',
+    activeOrientation: '',   // Empty string = no frame filter (shows all orientations in active category)
     searchQuery: '',
 
     columnCount: 4,
@@ -38,10 +48,15 @@
     downloadCount: 0,
     lightboxIndex: -1,
     zoomLevel: 1,
+
+    visitorCount: 0,
+
   };
 
   // DOM References
   const el = {
+
+visitorCounter: document.getElementById('visitor-counter'),
     logoSlot: document.getElementById('logo-slot'),
     brandLogo: document.getElementById('brand-logo'),
     heroBg: document.getElementById('hero-bg'),
@@ -81,6 +96,7 @@
   };
 
   const CATEGORY_MAP = {};
+  const CATEGORY_ORDER = {};
 
   function getCategories() {
     return Array.isArray(SITE_CONFIG.categories) && SITE_CONFIG.categories.length
@@ -88,12 +104,24 @@
       : DEFAULT_CATEGORIES;
   }
 
+  function getImageExtension() {
+    return SITE_CONFIG.imageExtension || '.webp';
+  }
+
   function getMaxPerCategory() {
     return SITE_CONFIG.maxImagesPerCategory || SITE_CONFIG.maxImages || 1000;
   }
 
-  function getBatchPerCategory() {
-    return SITE_CONFIG.batchSizePerCategory || SITE_CONFIG.batchSize || 12;
+  function getScanChunkSize() {
+    return SITE_CONFIG.scanChunkSize || 20;
+  }
+
+  function getRenderBatchSize() {
+    return SITE_CONFIG.renderBatchSize || 24;
+  }
+
+  function getMissLimit() {
+    return SITE_CONFIG.consecutiveMissLimit || 15;
   }
 
   function escapeHtml(str) {
@@ -104,35 +132,52 @@
       .replace(/>/g, '&gt;');
   }
 
+  function nextFrameTick() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
   /* ------------------------------------------------------------------------
      INITIALIZATION & ASSETS
      ------------------------------------------------------------------------ */
   function init() {
     initSources();
+    syncInitialCategory();
     applyContentAndAssets();
+    initVisitorCounter();
     initDownloadCounter();
     setupMasonryColumns();
     bindEvents();
     setupInfiniteScroll();
 
-    // Begin progressive auto-discovery across all category folders
-    scanNextBatch();
+    // Immediately discover ALL images across all folders so counters show exact totals fast
+    discoverAllSources({ rescanGaps: false, showSpinner: false });
 
-    // Optional background check for newly saved images
+    // Automatic background check for newly saved files
     if (SITE_CONFIG.autoPollIntervalMs > 0) {
       setInterval(() => {
-        if (!state.isScanning && allSourcesReachedEnd()) {
+        if (!state.isDiscovering) {
           checkForNewUploads(true);
         }
       }, SITE_CONFIG.autoPollIntervalMs);
     }
   }
 
+  function syncInitialCategory() {
+    const activeBtn = document.querySelector('.filter-btn[data-category].is-active');
+    if (activeBtn && activeBtn.dataset.category) {
+      state.activeCategory = activeBtn.dataset.category;
+    } else {
+      const firstCat = getCategories()[0];
+      state.activeCategory = firstCat ? firstCat.key : 'flowers';
+    }
+  }
+
   function initSources() {
     state.sources = [];
 
-    getCategories().forEach((cat) => {
+    getCategories().forEach((cat, idx) => {
       CATEGORY_MAP[cat.key] = cat;
+      CATEGORY_ORDER[cat.key] = idx;
       state.sources.push({
         sourceKey: cat.key,
         category: cat.key,
@@ -141,6 +186,7 @@
         nextProbeId: 1,
         highestFoundId: 0,
         consecutiveMisses: 0,
+        missingIds: new Set(),
         reachedEnd: false,
       });
     });
@@ -154,6 +200,7 @@
         nextProbeId: 1,
         highestFoundId: 0,
         consecutiveMisses: 0,
+        missingIds: new Set(),
         reachedEnd: false,
       });
     }
@@ -203,7 +250,7 @@
       pulseElement(el.loadedCounter.closest('.counter-pill'));
     }
 
-    const catCounts = { all: total };
+    const catCounts = {};
     getCategories().forEach((cat) => {
       catCounts[cat.key] = 0;
     });
@@ -225,14 +272,11 @@
   }
 
   function updateOrientationCounters() {
-    const oriCounts = { all: 0, landscape: 0, portrait: 0, square: 0 };
+    const oriCounts = { landscape: 0, portrait: 0, square: 0 };
 
     for (const photo of state.photos) {
-      if (state.activeCategory !== 'all' && photo.category !== state.activeCategory) {
-        continue;
-      }
-      oriCounts.all += 1;
-      if (oriCounts[photo.orientation] !== undefined) {
+      if (photo.category !== state.activeCategory) continue;
+      if (photo.orientation && oriCounts[photo.orientation] !== undefined) {
         oriCounts[photo.orientation] += 1;
       }
     }
@@ -242,6 +286,51 @@
       if (badge) badge.textContent = val.toLocaleString();
     });
   }
+
+async function initVisitorCounter() {
+    if (!el.visitorCounter) return;
+
+    // 1. Update local session-based counter immediately (increments once per browser session)
+    let localVisits = parseInt(localStorage.getItem(STORAGE_KEY_VISITORS), 10);
+    localVisits = Number.isFinite(localVisits) ? localVisits : 0;
+
+    if (!sessionStorage.getItem(SESSION_KEY_VISITED)) {
+      localVisits += 1;
+      localStorage.setItem(STORAGE_KEY_VISITORS, String(localVisits));
+      sessionStorage.setItem(SESSION_KEY_VISITED, '1');
+    }
+
+    state.visitorCount = localVisits;
+    el.visitorCounter.textContent = state.visitorCount.toLocaleString();
+    pulseElement(el.visitorCounter.closest('.counter-pill'));
+
+    // 2. If a live global endpoint is configured (GoatCounter JSON or Cloudflare Worker), fetch global total
+    const endpoint = SITE_CONFIG.visitorCounterEndpoint;
+    if (
+      endpoint &&
+      (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ) {
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const raw = data.count_unique ?? data.count ?? data.visitors ?? data.value;
+        const numeric =
+          typeof raw === 'number'
+            ? raw
+            : parseInt(String(raw || '').replace(/[^\d]/g, ''), 10);
+
+        if (Number.isFinite(numeric) && numeric > 0) {
+          state.visitorCount = numeric;
+          el.visitorCounter.textContent = numeric.toLocaleString();
+          pulseElement(el.visitorCounter.closest('.counter-pill'));
+        }
+      } catch (_) {
+        // Keeps local fallback cleanly if offline or blocked
+      }
+    }
+  }
+
 
   function initDownloadCounter() {
     const saved = parseInt(localStorage.getItem(STORAGE_KEY_DOWNLOADS), 10);
@@ -263,7 +352,7 @@
           uid: photo.uid,
           imageId: photo.id,
           category: photo.category,
-          orientation: photo.orientation,
+          orientation: photo.orientation || 'unknown',
         }),
       }).catch(() => {});
     }
@@ -275,6 +364,343 @@
     void node.offsetWidth;
     node.classList.add('is-pulsing');
     setTimeout(() => node.classList.remove('is-pulsing'), 450);
+  }
+
+  /* ------------------------------------------------------------------------
+     PHOTO RECORD BUILDER & DIMENSION RESOLVER
+     ------------------------------------------------------------------------ */
+  function buildPhotoRecord(source, id, src, dims = null) {
+    const meta =
+      IMAGE_METADATA[`${source.sourceKey}/${id}`] ||
+      (source.sourceKey === 'root' ? IMAGE_METADATA[id] : null) ||
+      {};
+
+    const resolvedCategory =
+      meta.category && CATEGORY_MAP[meta.category]
+        ? meta.category
+        : source.category;
+    const categoryLabel = CATEGORY_MAP[resolvedCategory]?.label || 'Others';
+    const displayTitle =
+      meta.title || `${categoryLabel} Capture #${String(id).padStart(3, '0')}`;
+
+    const width = dims ? dims.width : 0;
+    const height = dims ? dims.height : 0;
+    const orientation = dims ? computeOrientation(width, height) : '';
+
+    const seoAlt =
+      typeof buildSeoAltText === 'function'
+        ? buildSeoAltText({
+            id,
+            category: resolvedCategory,
+            orientation,
+            customTitle: meta.title || '',
+            location: meta.location || '',
+            customAlt: meta.alt || '',
+          })
+        : displayTitle;
+
+    return {
+      uid: `${source.sourceKey}-${id}`,
+      id,
+      category: resolvedCategory,
+      categoryLabel,
+      src,
+      width,
+      height,
+      orientation,
+      dimensionsReady: Boolean(dims),
+      title: displayTitle,
+      customTitle: meta.title || '',
+      customAlt: meta.alt || '',
+      alt: seoAlt,
+      location: meta.location || '',
+    };
+  }
+
+  function computeOrientation(w, h) {
+    const ratio = (w || 1) / (h || 1);
+    if (ratio > 1.12) return 'landscape';
+    if (ratio < 0.88) return 'portrait';
+    return 'square';
+  }
+
+  function probeWithImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve({
+          exists: true,
+          dims: {
+            width: img.naturalWidth || 1,
+            height: img.naturalHeight || 1,
+          },
+        });
+      };
+      img.onerror = () => resolve({ exists: false });
+      img.src = src;
+    });
+  }
+
+  async function probeImage(source, id, cacheBust = '') {
+    const baseSrc = `${source.folder}${id}${getImageExtension()}`;
+    const probeSrc = cacheBust ? `${baseSrc}?v=${cacheBust}` : baseSrc;
+
+    // On HTTP/HTTPS (GitHub Pages), use fast zero-body HEAD requests first
+    if (canUseHead) {
+      try {
+        const res = await fetch(probeSrc, {
+          method: 'HEAD',
+          cache: cacheBust ? 'no-store' : 'default',
+        });
+        if (res.ok) {
+          return {
+            exists: true,
+            id,
+            photo: buildPhotoRecord(source, id, baseSrc, null),
+          };
+        }
+        if (res.status === 405 || res.status === 501) {
+          canUseHead = false;
+        } else {
+          return { exists: false, id };
+        }
+      } catch (_) {
+        canUseHead = false;
+      }
+    }
+
+    // Local file:// or fallback: probe via Image() (gives exact dimensions immediately)
+    const imgResult = await probeWithImage(probeSrc);
+    if (imgResult.exists) {
+      return {
+        exists: true,
+        id,
+        photo: buildPhotoRecord(source, id, baseSrc, imgResult.dims),
+      };
+    }
+    return { exists: false, id };
+  }
+
+  function ensurePhotoDimensions(photo) {
+    if (photo.dimensionsReady) return Promise.resolve(photo);
+
+    return probeWithImage(photo.src).then((res) => {
+      if (res.exists && res.dims) {
+        photo.width = res.dims.width;
+        photo.height = res.dims.height;
+        photo.orientation = computeOrientation(photo.width, photo.height);
+        photo.dimensionsReady = true;
+
+        if (typeof buildSeoAltText === 'function') {
+          photo.alt = buildSeoAltText({
+            id: photo.id,
+            category: photo.category,
+            orientation: photo.orientation,
+            customTitle: photo.customTitle,
+            location: photo.location,
+            customAlt: photo.customAlt,
+          });
+        }
+      }
+      return photo;
+    });
+  }
+
+  async function ensureOrientationsForActiveCategory() {
+    const unmeasured = state.photos.filter(
+      (p) => !p.dimensionsReady && p.category === state.activeCategory
+    );
+    if (unmeasured.length === 0) return;
+
+    updateArchiveStatus('Measuring frame orientations...');
+    const chunk = 24;
+    for (let i = 0; i < unmeasured.length; i += chunk) {
+      await Promise.all(unmeasured.slice(i, i + chunk).map(ensurePhotoDimensions));
+      updateOrientationCounters();
+      await nextFrameTick();
+    }
+  }
+
+  function sortCatalog() {
+    state.photos.sort((a, b) => {
+      const oa = CATEGORY_ORDER[a.category] ?? 99;
+      const ob = CATEGORY_ORDER[b.category] ?? 99;
+      if (oa !== ob) return oa - ob;
+      return a.id - b.id;
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     FAST CONTINUOUS FULL-FOLDER DISCOVERY ENGINE
+     ------------------------------------------------------------------------ */
+  async function discoverAllSources({ rescanGaps = false, showSpinner = false } = {}) {
+    if (state.isDiscovering) return;
+    state.isDiscovering = true;
+
+    if (showSpinner) el.rescanBtn.classList.add('is-spinning');
+    if (state.renderedCount === 0) el.loaderRing.classList.remove('hidden');
+
+    const maxPerCat = getMaxPerCategory();
+    const chunkSize = getScanChunkSize();
+    const missLimit = getMissLimit();
+    const cacheBust = rescanGaps ? String(Date.now()) : '';
+
+    let totalNewlyAdded = 0;
+
+    // 1. On Sync Folder / Poll: re-check any previously missed IDs (fills in gaps)
+    if (rescanGaps) {
+      await Promise.all(
+        state.sources.map(async (source) => {
+          const gapIds = Array.from(source.missingIds);
+          if (gapIds.length === 0) return;
+
+          const results = await Promise.all(
+            gapIds.map((id) => probeImage(source, id, cacheBust))
+          );
+
+          for (const res of results) {
+            if (res.exists) {
+              source.missingIds.delete(res.photo.id);
+              if (res.photo.id > source.highestFoundId) {
+                source.highestFoundId = res.photo.id;
+              }
+              if (!state.discoveredUids.has(res.photo.uid)) {
+                state.discoveredUids.add(res.photo.uid);
+                state.photos.push(res.photo);
+                totalNewlyAdded += 1;
+              }
+            }
+          }
+        })
+      );
+
+      if (totalNewlyAdded > 0) {
+        sortCatalog();
+        updateAllCounters(true);
+      }
+    }
+
+    // 2. Continuously scan forward across all active folders until each reaches its end
+    let wave = 0;
+    while (true) {
+      const activeSources = state.sources.filter(
+        (s) => !s.reachedEnd && s.nextProbeId <= maxPerCat
+      );
+      if (activeSources.length === 0) break;
+
+      wave += 1;
+      updateArchiveStatus(
+        `Scanning folders... ${state.photos.length.toLocaleString()} captures found`
+      );
+
+      let waveAdded = 0;
+
+      await Promise.all(
+        activeSources.map(async (source) => {
+          const startId = source.nextProbeId;
+          const endId = Math.min(startId + chunkSize - 1, maxPerCat);
+
+          const ids = [];
+          for (let id = startId; id <= endId; id++) {
+            ids.push(id);
+          }
+
+          const results = await Promise.all(
+            ids.map((id) => probeImage(source, id, cacheBust))
+          );
+
+          for (const res of results) {
+            const checkedId = res.exists ? res.photo.id : res.id;
+            source.nextProbeId = Math.max(source.nextProbeId, checkedId + 1);
+
+            if (res.exists) {
+              source.consecutiveMisses = 0;
+              source.missingIds.delete(res.photo.id);
+              if (res.photo.id > source.highestFoundId) {
+                source.highestFoundId = res.photo.id;
+              }
+              if (!state.discoveredUids.has(res.photo.uid)) {
+                state.discoveredUids.add(res.photo.uid);
+                state.photos.push(res.photo);
+                waveAdded += 1;
+                totalNewlyAdded += 1;
+              }
+            } else {
+              source.consecutiveMisses += 1;
+              if (source.consecutiveMisses >= missLimit) {
+                source.reachedEnd = true;
+                break;
+              } else {
+                source.missingIds.add(res.id);
+              }
+            }
+          }
+
+          if (source.reachedEnd) {
+            for (const missId of Array.from(source.missingIds)) {
+              if (missId > source.highestFoundId) {
+                source.missingIds.delete(missId);
+              }
+            }
+          }
+
+          if (source.nextProbeId > maxPerCat) {
+            source.reachedEnd = true;
+          }
+        })
+      );
+
+      if (waveAdded > 0) {
+        sortCatalog();
+        updateAllCounters(true);
+
+        // Paint the first visible batch immediately after wave 1
+        if (wave === 1 && state.renderedCount === 0) {
+          state.filteredPhotos = state.photos.filter(matchesCurrentFilter);
+          if (state.filteredPhotos.length > 0) {
+            renderNextBatch();
+          }
+        }
+      }
+
+      await nextFrameTick();
+    }
+
+    state.isDiscovering = false;
+    el.loaderRing.classList.add('hidden');
+    if (showSpinner) {
+      setTimeout(() => el.rescanBtn.classList.remove('is-spinning'), 350);
+    }
+
+    sortCatalog();
+    updateAllCounters(totalNewlyAdded > 0);
+    state.filteredPhotos = state.photos.filter(matchesCurrentFilter);
+
+    if (state.renderedCount === 0 && state.filteredPhotos.length > 0) {
+      await renderNextBatch();
+    } else if (totalNewlyAdded > 0 && state.renderedCount < getRenderBatchSize()) {
+      await rebuildGrid();
+    } else {
+      updateEmptyState();
+      updateLoadMoreVisibility();
+      updateArchiveStatus();
+    }
+
+    if (totalNewlyAdded > 0 || state.photos.length > 0) {
+      syncImageSchema();
+    }
+  }
+
+  async function checkForNewUploads(silent = false) {
+    if (state.isDiscovering) return;
+
+    state.sources.forEach((source) => {
+      source.nextProbeId = source.highestFoundId + 1;
+      source.consecutiveMisses = 0;
+      source.reachedEnd = false;
+    });
+
+    await discoverAllSources({ rescanGaps: true, showSpinner: !silent });
   }
 
   /* ------------------------------------------------------------------------
@@ -294,23 +720,26 @@
       name: SITE_CONTENT.heroTitle || 'Nature Stock Images',
       description: SITE_CONTENT.heroSubtitle || '',
       url: originUrl,
-      hasPart: state.photos.map((photo) => {
+      hasPart: state.photos.slice(0, 1000).map((photo) => {
         let absoluteUrl = photo.src;
         try {
           absoluteUrl = new URL(photo.src, originUrl).href;
         } catch (_) {}
 
-        return {
+        const entry = {
           '@type': 'ImageObject',
           contentUrl: absoluteUrl,
           name: photo.title,
           description: photo.alt,
-          width: photo.width,
-          height: photo.height,
           creditText,
           copyrightNotice: '© 2026 Beyond Sustainability — The Continuity',
           acquireLicensePage: originUrl,
         };
+        if (photo.width && photo.height) {
+          entry.width = photo.width;
+          entry.height = photo.height;
+        }
+        return entry;
       }),
     };
 
@@ -325,260 +754,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     PROGRESSIVE MULTI-FOLDER AUTO-DISCOVERY ENGINE
-     ------------------------------------------------------------------------ */
-  function probeImage(source, id) {
-    return new Promise((resolve) => {
-      const src = `${source.folder}${id}${SITE_CONFIG.imageExtension}`;
-      const img = new Image();
-
-      img.onload = () => {
-        const w = img.naturalWidth || 1;
-        const h = img.naturalHeight || 1;
-        const ratio = w / h;
-        let orientation = 'square';
-        if (ratio > 1.12) orientation = 'landscape';
-        else if (ratio < 0.88) orientation = 'portrait';
-
-        const meta =
-          IMAGE_METADATA[`${source.sourceKey}/${id}`] ||
-          (source.sourceKey === 'root' ? IMAGE_METADATA[id] : null) ||
-          {};
-
-        const resolvedCategory =
-          meta.category && CATEGORY_MAP[meta.category]
-            ? meta.category
-            : source.category;
-        const categoryLabel = CATEGORY_MAP[resolvedCategory]?.label || 'Others';
-        const displayTitle =
-          meta.title || `${categoryLabel} Capture #${String(id).padStart(3, '0')}`;
-
-        // Automatic SEO Alt-Text generation via helper in datas.js
-        const seoAlt =
-          typeof buildSeoAltText === 'function'
-            ? buildSeoAltText({
-                id,
-                category: resolvedCategory,
-                orientation,
-                customTitle: meta.title || '',
-                location: meta.location || '',
-                customAlt: meta.alt || '',
-              })
-            : displayTitle;
-
-        resolve({
-          exists: true,
-          photo: {
-            uid: `${source.sourceKey}-${id}`,
-            id,
-            category: resolvedCategory,
-            categoryLabel,
-            src,
-            width: w,
-            height: h,
-            orientation,
-            title: displayTitle,
-            alt: seoAlt,
-            location: meta.location || '',
-          },
-        });
-      };
-
-      img.onerror = () => resolve({ exists: false, id });
-      img.src = src;
-    });
-  }
-
-  function getSourcesForActiveView() {
-    if (state.activeCategory === 'all') {
-      return state.sources.filter((s) => !s.reachedEnd);
-    }
-    return state.sources.filter(
-      (s) =>
-        !s.reachedEnd &&
-        (s.category === state.activeCategory || s.sourceKey === 'root')
-    );
-  }
-
-  function allSourcesReachedEnd() {
-    return state.sources.every((s) => s.reachedEnd);
-  }
-
-  function activeSourcesReachedEnd() {
-    return getSourcesForActiveView().length === 0;
-  }
-
-  async function scanNextBatch() {
-    if (state.isScanning) return;
-
-    const targetSources = getSourcesForActiveView();
-    if (targetSources.length === 0) {
-      updateArchiveStatus();
-      updateEmptyState();
-      el.loadMoreBtn.classList.add('hidden');
-      return;
-    }
-
-    state.isScanning = true;
-    el.loaderRing.classList.remove('hidden');
-    el.loadMoreBtn.classList.add('hidden');
-    updateArchiveStatus('Scanning category folders for nature photographs...');
-
-    const maxPerCat = getMaxPerCategory();
-    const batchPerCat = getBatchPerCategory();
-    const existingUids = new Set(state.photos.map((p) => p.uid));
-    let newlyAdded = 0;
-
-    await Promise.all(
-      targetSources.map(async (source) => {
-        if (source.nextProbeId > maxPerCat) {
-          source.reachedEnd = true;
-          return;
-        }
-
-        const startId = source.nextProbeId;
-        const endId = Math.min(startId + batchPerCat - 1, maxPerCat);
-
-        const ids = [];
-        for (let id = startId; id <= endId; id++) {
-          ids.push(id);
-        }
-
-        const results = await Promise.all(ids.map((id) => probeImage(source, id)));
-
-        for (const res of results) {
-          const checkedId = res.exists ? res.photo.id : res.id;
-          source.nextProbeId = Math.max(source.nextProbeId, checkedId + 1);
-
-          if (res.exists) {
-            source.consecutiveMisses = 0;
-            if (res.photo.id > source.highestFoundId) {
-              source.highestFoundId = res.photo.id;
-            }
-            if (!existingUids.has(res.photo.uid)) {
-              existingUids.add(res.photo.uid);
-              state.photos.push(res.photo);
-              newlyAdded += 1;
-
-              if (matchesCurrentFilter(res.photo)) {
-                state.filteredPhotos.push(res.photo);
-                appendCardToShortestColumn(res.photo);
-              }
-            }
-          } else {
-            source.consecutiveMisses += 1;
-            if (source.consecutiveMisses >= SITE_CONFIG.consecutiveMissLimit) {
-              source.reachedEnd = true;
-              break;
-            }
-          }
-        }
-
-        if (source.nextProbeId > maxPerCat) {
-          source.reachedEnd = true;
-        }
-      })
-    );
-
-    if (newlyAdded > 0) {
-      updateAllCounters(true);
-      syncImageSchema();
-    } else {
-      updateAllCounters(false);
-    }
-
-    state.isScanning = false;
-    el.loaderRing.classList.add('hidden');
-    updateEmptyState();
-
-    if (!activeSourcesReachedEnd()) {
-      el.loadMoreBtn.classList.remove('hidden');
-    }
-
-    updateArchiveStatus();
-  }
-
-  async function checkForNewUploads(silent = false) {
-    if (state.isScanning) return;
-    if (!silent) el.rescanBtn.classList.add('is-spinning');
-
-    state.sources.forEach((source) => {
-      if (source.reachedEnd) {
-        source.nextProbeId = source.highestFoundId + 1;
-        source.consecutiveMisses = 0;
-        source.reachedEnd = false;
-      }
-    });
-
-    await scanNextBatch();
-
-    if (!silent) {
-      setTimeout(() => el.rescanBtn.classList.remove('is-spinning'), 400);
-    }
-  }
-
-  function updateEmptyState() {
-    const hasVisible = state.filteredPhotos.length > 0;
-    el.emptyState.classList.toggle('hidden', hasVisible);
-    if (hasVisible) return;
-
-    if (state.photos.length === 0) {
-      el.emptyTitle.textContent = 'No numbered images detected yet.';
-      el.emptyCopy.innerHTML =
-        'Save your photographs as <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> ... inside ' +
-        '<code>images/flowers/</code>, <code>images/leaves/</code>, <code>images/foliages/</code>, or ' +
-        '<code>images/others/</code>, then click <strong>Sync Folder</strong>.';
-    } else if (state.searchQuery.trim()) {
-      el.emptyTitle.textContent = 'No matching captures found.';
-      el.emptyCopy.textContent = `No images matched "${state.searchQuery.trim()}". Try another ID, category, orientation, or keyword.`;
-    } else if (state.activeOrientation !== 'all') {
-      const catName =
-        state.activeCategory === 'all'
-          ? 'any category'
-          : CATEGORY_MAP[state.activeCategory]?.label || state.activeCategory;
-      const oriName = ORIENTATION_LABELS[state.activeOrientation] || state.activeOrientation;
-      el.emptyTitle.textContent = `No ${oriName.toLowerCase()} images in ${catName}.`;
-      el.emptyCopy.innerHTML =
-        'Switch the <strong>Frame</strong> filter back to <code>All</code> or select another category.';
-    } else {
-      const cat = CATEGORY_MAP[state.activeCategory];
-      const label = cat ? cat.label : 'this category';
-      const folder = cat ? cat.folder : SITE_CONFIG.imageFolder;
-      el.emptyTitle.textContent = `No ${label.toLowerCase()} captures loaded yet.`;
-      el.emptyCopy.innerHTML =
-        `Save numbered images (<code>1.jpg</code>, <code>2.jpg</code> ...) inside <code>${folder}</code>, then click <strong>Sync Folder</strong>.`;
-    }
-  }
-
-  function updateArchiveStatus(customText) {
-    if (customText) {
-      el.archiveStatus.textContent = customText;
-      return;
-    }
-
-    const total = state.photos.length;
-    const shown = state.filteredPhotos.length;
-    const catLabel =
-      state.activeCategory === 'all'
-        ? 'All Categories'
-        : CATEGORY_MAP[state.activeCategory]?.label || state.activeCategory;
-    const oriSuffix =
-      state.activeOrientation === 'all'
-        ? ''
-        : ` · ${ORIENTATION_LABELS[state.activeOrientation]}`;
-
-    if (total === 0) {
-      el.archiveStatus.textContent =
-        'Awaiting numbered captures in images/flowers/, leaves/, foliages/, or others/';
-    } else if (activeSourcesReachedEnd()) {
-      el.archiveStatus.textContent = `Showing ${shown} in ${catLabel}${oriSuffix} (${total} total loaded) · Folders synced`;
-    } else {
-      el.archiveStatus.textContent = `Showing ${shown} in ${catLabel}${oriSuffix} (${total} total loaded) · Scroll for more`;
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     SHORTEST-COLUMN ZERO-CROP MASONRY LAYOUT
+     LAZY SHORTEST-COLUMN ZERO-CROP MASONRY RENDERING
      ------------------------------------------------------------------------ */
   function getTargetColumnCount() {
     const w = window.innerWidth;
@@ -603,17 +779,73 @@
     }
   }
 
-  function rebuildGrid() {
+  async function rebuildGrid() {
+    state.renderGeneration += 1;
+    state.isRendering = false;
+    state.renderedCount = 0;
     setupMasonryColumns();
-    state.filteredPhotos = state.photos.filter(matchesCurrentFilter);
-    for (const photo of state.filteredPhotos) {
-      appendCardToShortestColumn(photo);
+
+    // If user selected Landscape / Portrait / Square on HTTPS, resolve any unmeasured frames first
+    if (state.activeOrientation) {
+      el.loaderRing.classList.remove('hidden');
+      await ensureOrientationsForActiveCategory();
+      el.loaderRing.classList.add('hidden');
     }
+
+    state.filteredPhotos = state.photos.filter(matchesCurrentFilter);
+    updateOrientationCounters();
+
+    if (state.filteredPhotos.length === 0) {
+      updateEmptyState();
+      updateLoadMoreVisibility();
+      updateArchiveStatus();
+      return;
+    }
+
+    await renderNextBatch();
+  }
+
+  async function renderNextBatch() {
+    if (state.isRendering) return;
+    if (state.renderedCount >= state.filteredPhotos.length) {
+      updateEmptyState();
+      updateLoadMoreVisibility();
+      updateArchiveStatus();
+      return;
+    }
+
+    const gen = state.renderGeneration;
+    state.isRendering = true;
+    el.loaderRing.classList.remove('hidden');
+    el.loadMoreBtn.classList.add('hidden');
+
+    const batchSize = getRenderBatchSize();
+    const slice = state.filteredPhotos.slice(
+      state.renderedCount,
+      state.renderedCount + batchSize
+    );
+
+    await Promise.all(slice.map(ensurePhotoDimensions));
+
+    if (gen !== state.renderGeneration) return;
+
+    for (const photo of slice) {
+      appendCardToShortestColumn(photo);
+      state.renderedCount += 1;
+    }
+
+    state.isRendering = false;
+    el.loaderRing.classList.add('hidden');
+
     updateOrientationCounters();
     updateEmptyState();
+    updateLoadMoreVisibility();
     updateArchiveStatus();
+  }
 
-    el.loadMoreBtn.classList.toggle('hidden', activeSourcesReachedEnd() || state.isScanning);
+  function updateLoadMoreVisibility() {
+    const hasMoreToRender = state.renderedCount < state.filteredPhotos.length;
+    el.loadMoreBtn.classList.toggle('hidden', !hasMoreToRender || state.isRendering);
   }
 
   function appendCardToShortestColumn(photo) {
@@ -627,13 +859,19 @@
     const card = createPhotoCard(photo);
     state.columns[shortestIdx].appendChild(card);
 
-    state.columnHeights[shortestIdx] += photo.height / photo.width + 0.28;
+    const aspect = photo.width > 0 ? photo.height / photo.width : 0.75;
+    state.columnHeights[shortestIdx] += aspect + 0.28;
   }
 
   function createPhotoCard(photo) {
     const idLabel = `#${String(photo.id).padStart(3, '0')}`;
     const safeTitle = escapeHtml(photo.title);
     const safeAlt = escapeHtml(photo.alt);
+    const dimsText =
+      photo.width && photo.height ? `${photo.width} &times; ${photo.height}` : '';
+    const orientText = photo.orientation
+      ? `${photo.categoryLabel} &middot; ${photo.orientation}`
+      : photo.categoryLabel;
 
     const card = document.createElement('article');
     card.className = 'photo-card';
@@ -644,17 +882,17 @@
         <img
           src="${photo.src}"
           alt="${safeAlt}"
-          width="${photo.width}"
-          height="${photo.height}"
+          ${photo.width ? `width="${photo.width}"` : ''}
+          ${photo.height ? `height="${photo.height}"` : ''}
           loading="lazy"
           decoding="async"
         />
         <span class="photo-badge-id">${idLabel}</span>
-        <span class="photo-badge-dims">${photo.width} &times; ${photo.height}</span>
+        ${dimsText ? `<span class="photo-badge-dims">${dimsText}</span>` : ''}
       </div>
       <div class="photo-meta">
         <span class="photo-title">${safeTitle}</span>
-        <span class="photo-orient">${photo.categoryLabel} &middot; ${photo.orientation}</span>
+        <span class="photo-orient">${orientText}</span>
       </div>
       <div class="card-tabs">
         <button type="button" class="card-tab card-tab--zoom" aria-label="Zoom ${safeTitle}">
@@ -683,12 +921,75 @@
   }
 
   /* ------------------------------------------------------------------------
+     STATUS & EMPTY STATES
+     ------------------------------------------------------------------------ */
+  function updateEmptyState() {
+    if (state.isDiscovering && state.photos.length === 0) {
+      el.emptyState.classList.add('hidden');
+      return;
+    }
+
+    const hasVisible = state.filteredPhotos.length > 0;
+    el.emptyState.classList.toggle('hidden', hasVisible);
+    if (hasVisible) return;
+
+    const ext = getImageExtension();
+    const cat = CATEGORY_MAP[state.activeCategory];
+    const catLabel = cat ? cat.label : state.activeCategory;
+    const catFolder = cat ? cat.folder : SITE_CONFIG.imageFolder;
+
+    if (state.photos.length === 0) {
+      el.emptyTitle.textContent = 'No numbered images detected yet.';
+      el.emptyCopy.innerHTML =
+        `Save your photographs as <code>1${ext}</code>, <code>2${ext}</code>, <code>3${ext}</code> ... inside ` +
+        '<code>images/flowers/</code>, <code>images/leaves/</code>, <code>images/foliages/</code>, or ' +
+        '<code>images/others/</code>, then click <strong>Sync Folder</strong>.';
+    } else if (state.searchQuery.trim()) {
+      el.emptyTitle.textContent = `No matching captures in ${catLabel}.`;
+      el.emptyCopy.textContent = `No images matched "${state.searchQuery.trim()}" in ${catLabel}. Try another ID, keyword, or category.`;
+    } else if (state.activeOrientation) {
+      const oriName = ORIENTATION_LABELS[state.activeOrientation] || state.activeOrientation;
+      el.emptyTitle.textContent = `No ${oriName.toLowerCase()} images in ${catLabel}.`;
+      el.emptyCopy.innerHTML =
+        `Click the active <strong>${oriName}</strong> tab again to show all frames in ${catLabel}, or switch categories.`;
+    } else {
+      el.emptyTitle.textContent = `No ${catLabel.toLowerCase()} captures loaded yet.`;
+      el.emptyCopy.innerHTML =
+        `Save numbered images (<code>1${ext}</code>, <code>2${ext}</code> ...) inside <code>${catFolder}</code>, then click <strong>Sync Folder</strong>.`;
+    }
+  }
+
+  function updateArchiveStatus(customText) {
+    if (customText) {
+      el.archiveStatus.textContent = customText;
+      return;
+    }
+
+    const total = state.photos.length;
+    const matched = state.filteredPhotos.length;
+    const shown = Math.min(state.renderedCount, matched);
+    const catLabel = CATEGORY_MAP[state.activeCategory]?.label || state.activeCategory;
+    const oriSuffix = state.activeOrientation
+      ? ` · ${ORIENTATION_LABELS[state.activeOrientation]}`
+      : '';
+
+    if (total === 0) {
+      el.archiveStatus.textContent =
+        'Awaiting numbered captures in images/flowers/, leaves/, foliages/, or others/';
+    } else if (shown < matched) {
+      el.archiveStatus.textContent = `Showing ${shown} of ${matched} in ${catLabel}${oriSuffix} (${total} total in archive) · Scroll for more`;
+    } else {
+      el.archiveStatus.textContent = `Showing ${shown} in ${catLabel}${oriSuffix} (${total} total in archive) · All folders synced`;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      DOWNLOAD HANDLER
      ------------------------------------------------------------------------ */
   function triggerDownload(photo) {
     const link = document.createElement('a');
     link.href = photo.src;
-    link.download = `nature-insitu-${photo.category}-${String(photo.id).padStart(4, '0')}${SITE_CONFIG.imageExtension}`;
+    link.download = `nature-insitu-${photo.category}-${String(photo.id).padStart(4, '0')}${getImageExtension()}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -697,16 +998,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     COMBINED CATEGORY + ORIENTATION FILTER & SEARCH
+     COMBINED CATEGORY + OPTIONAL FRAME FILTER & SEARCH
      ------------------------------------------------------------------------ */
   function matchesCurrentFilter(photo) {
-    const catOk =
-      state.activeCategory === 'all' || photo.category === state.activeCategory;
-    if (!catOk) return false;
+    if (photo.category !== state.activeCategory) return false;
 
-    const oriOk =
-      state.activeOrientation === 'all' || photo.orientation === state.activeOrientation;
-    if (!oriOk) return false;
+    if (state.activeOrientation && photo.orientation !== state.activeOrientation) {
+      return false;
+    }
 
     const q = state.searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -716,7 +1015,7 @@
       String(photo.id).includes(cleanQ) ||
       photo.category.includes(q) ||
       photo.categoryLabel.toLowerCase().includes(q) ||
-      photo.orientation.includes(q) ||
+      (photo.orientation && photo.orientation.includes(q)) ||
       photo.title.toLowerCase().includes(q) ||
       photo.alt.toLowerCase().includes(q) ||
       photo.location.toLowerCase().includes(q)
@@ -735,7 +1034,7 @@
     document.body.style.overflow = 'hidden';
   }
 
-  function renderLightbox() {
+  async function renderLightbox() {
     const photo = state.filteredPhotos[state.lightboxIndex];
     if (!photo) return;
 
@@ -746,7 +1045,18 @@
     el.lbImage.alt = photo.alt;
     el.lbId.textContent = `${photo.categoryLabel.toUpperCase()} · #${String(photo.id).padStart(3, '0')}`;
     el.lbTitle.textContent = photo.location ? `${photo.title} — ${photo.location}` : photo.title;
-    el.lbDims.textContent = `${photo.width} × ${photo.height}px · ${photo.orientation}`;
+    el.lbDims.textContent =
+      photo.width && photo.height
+        ? `${photo.width} × ${photo.height}px · ${photo.orientation}`
+        : '';
+
+    if (!photo.dimensionsReady) {
+      await ensurePhotoDimensions(photo);
+      if (state.filteredPhotos[state.lightboxIndex]?.uid === photo.uid) {
+        el.lbImage.alt = photo.alt;
+        el.lbDims.textContent = `${photo.width} × ${photo.height}px · ${photo.orientation}`;
+      }
+    }
   }
 
   function closeLightbox() {
@@ -775,6 +1085,14 @@
   /* ------------------------------------------------------------------------
      EVENTS & INFINITE SCROLL
      ------------------------------------------------------------------------ */
+  function clearOrientationFilter() {
+    state.activeOrientation = '';
+    el.orientationButtons.forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
   function bindEvents() {
     // Reliable smooth scroll for Back to Top & Top-Left Logo
     document.querySelectorAll('.back-to-top, .brand-lockup').forEach((trigger) => {
@@ -799,7 +1117,7 @@
       });
     }
 
-    // Category filter buttons
+    // Category filter buttons (switches category and clears frame filter so full category displays)
     el.categoryButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         el.categoryButtons.forEach((b) => {
@@ -809,29 +1127,26 @@
         btn.classList.add('is-active');
         btn.setAttribute('aria-selected', 'true');
         state.activeCategory = btn.dataset.category;
+        clearOrientationFilter();
         rebuildGrid();
-
-        if (!activeSourcesReachedEnd() && state.filteredPhotos.length < getBatchPerCategory()) {
-          scanNextBatch();
-        }
       });
     });
 
-    // Orientation filter buttons
+    // Orientation filter buttons (click to filter; click active button again to clear)
     el.orientationButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        el.orientationButtons.forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        state.activeOrientation = btn.dataset.orientation;
-        rebuildGrid();
+        const chosen = btn.dataset.orientation;
+        const isAlreadyActive = state.activeOrientation === chosen;
 
-        if (!activeSourcesReachedEnd() && state.filteredPhotos.length < getBatchPerCategory()) {
-          scanNextBatch();
+        clearOrientationFilter();
+
+        if (!isAlreadyActive) {
+          state.activeOrientation = chosen;
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
         }
+
+        rebuildGrid();
       });
     });
 
@@ -841,7 +1156,7 @@
     });
 
     el.rescanBtn.addEventListener('click', () => checkForNewUploads(false));
-    el.loadMoreBtn.addEventListener('click', () => scanNextBatch());
+    el.loadMoreBtn.addEventListener('click', () => renderNextBatch());
 
     // Responsive column redistribution
     let resizeTimer;
@@ -882,11 +1197,15 @@
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !state.isScanning && !activeSourcesReachedEnd()) {
-          scanNextBatch();
+        if (
+          entries[0].isIntersecting &&
+          !state.isRendering &&
+          state.renderedCount < state.filteredPhotos.length
+        ) {
+          renderNextBatch();
         }
       },
-      { rootMargin: '400px' }
+      { rootMargin: '450px' }
     );
     observer.observe(el.scrollSentinel);
   }
