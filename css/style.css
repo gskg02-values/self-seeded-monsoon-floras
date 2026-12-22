@@ -287,9 +287,16 @@ input {
 /* Highlighted 90-Degree Live Counters (Accommodates 1,000+ cleanly) */
 .telemetry-bar {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
   flex-shrink: 0;
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .counter-pill {
@@ -314,6 +321,29 @@ input {
   padding: 0.14rem 0.5rem;
   border-radius: 0;
   white-space: nowrap;
+}
+
+.counter-pill--visitors {
+  padding: 0.36rem 0.85rem;
+  background: linear-gradient(135deg, #123124 0%, #091b13 100%);
+  border: 1px solid #6fa882;
+  box-shadow: 0 0 18px rgba(111, 168, 130, 0.2), inset 0 1px 0 rgba(235, 250, 240, 0.14);
+}
+
+.counter-pill--visitors .counter-icon {
+  color: #9ed9b1;
+}
+
+.counter-pill--visitors .counter-label {
+  color: #e9f8ee;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.counter-pill--visitors .counter-value {
+  color: #e9f8ee;
+  background: rgba(4, 15, 10, 0.62);
+  border: 1px solid rgba(158, 217, 177, 0.28);
 }
 
 .counter-pill--loaded {
@@ -368,6 +398,11 @@ input {
   background: #f6c28b;
   box-shadow: 0 0 10px #f6c28b;
   animation: livePulse 2.2s infinite;
+}
+
+.pulse-dot--live {
+  background: #7ee2a8;
+  box-shadow: 0 0 10px #7ee2a8;
 }
 
 @keyframes livePulse {
@@ -1707,6 +1742,254 @@ input {
   }
 }
 
+
+/* ==========================================================================
+   MONSOON ARCHIVE VOLUMES SHELF (VOL I – VOL V, 90-DEGREE SHARP)
+   ========================================================================== */
+.volume-switcher {
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(250, 243, 226, 0.06);
+}
+
+.volume-switcher-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--accent-honey);
+  margin-bottom: 0.7rem;
+}
+
+.volume-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+}
+
+.volume-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid rgba(214, 182, 138, 0.35);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.volume-card:hover {
+  border-color: var(--accent-honey);
+  border-top-color: var(--accent-honey);
+  background: var(--bg-elevated);
+  transform: translateY(-2px);
+}
+
+.volume-card.is-current {
+  background: linear-gradient(135deg, rgba(108, 29, 27, 0.42) 0%, rgba(110, 71, 21, 0.32) 100%);
+  border-color: var(--accent-honey);
+  border-top: 2px solid var(--accent-honey);
+}
+
+.volume-card.is-upcoming {
+  opacity: 0.48;
+  pointer-events: none;
+  border-style: dashed;
+}
+
+.volume-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent-warm);
+}
+
+.volume-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.volume-state {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent-honey);
+}
+
+.volume-card.is-upcoming .volume-state {
+  color: var(--text-muted);
+}
+
+@media (max-width: 1120px) {
+  .volume-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .volume-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .telemetry-bar {
+    align-items: flex-start;
+  }
+  .telemetry-row--metrics {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* ==========================================================================
+   GLOWING GUIDING TAB & SHARED NOTES (GREEN BACKGROUND + SUBTLE GREY GLOW)
+   ========================================================================== */
+.author-beacon {
+  margin-top: 2.75rem;
+  background: linear-gradient(135deg, #0b2117 0%, #123123 52%, #081811 100%);
+  border: 1px solid rgba(196, 204, 200, 0.36);
+  border-top: 2px solid #b6c0bc;
+  box-shadow:
+    0 0 26px rgba(62, 146, 102, 0.22),
+    0 0 12px rgba(200, 208, 204, 0.14),
+    inset 0 1px 0 rgba(220, 228, 224, 0.16);
+  animation: beaconGlow 5.5s ease-in-out infinite;
+}
+
+@keyframes beaconGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 22px rgba(56, 134, 92, 0.2),
+      0 0 10px rgba(196, 204, 200, 0.13),
+      inset 0 1px 0 rgba(215, 224, 220, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 0 34px rgba(78, 168, 118, 0.34),
+      0 0 16px rgba(214, 222, 218, 0.24),
+      inset 0 1px 0 rgba(232, 238, 235, 0.24);
+  }
+}
+
+.guiding-tab {
+  padding: 1.75rem 2.1rem;
+  background: linear-gradient(90deg, rgba(202, 210, 206, 0.09) 0%, rgba(20, 56, 39, 0.38) 55%, rgba(202, 210, 206, 0.06) 100%);
+  border-bottom: 1px solid rgba(196, 204, 200, 0.24);
+}
+
+.guiding-tab-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+  padding: 0.28rem 0.72rem;
+  background: rgba(8, 22, 15, 0.62);
+  border: 1px solid rgba(196, 204, 200, 0.34);
+}
+
+.guiding-dot {
+  width: 7px;
+  height: 7px;
+  background: #c8d2ce;
+  box-shadow: 0 0 10px rgba(208, 218, 214, 0.9), 0 0 16px rgba(102, 194, 142, 0.75);
+  flex-shrink: 0;
+}
+
+.guiding-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  color: #cdd6d2;
+  text-transform: uppercase;
+}
+
+.guiding-motto-en {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+  line-height: 1.45;
+  color: #EEC100;
+  margin-bottom: 0.6rem;
+}
+
+.guiding-motto-ta {
+  font-size: clamp(0.92rem, 1.3vw, 1.04rem);
+  line-height: 1.75;
+  color: #EEC100;
+}
+
+.beacon-notes-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.beacon-note {
+  padding: 1.85rem 2.1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.beacon-note--collab {
+  background: rgba(5, 16, 11, 0.34);
+  border-left: 1px solid rgba(196, 204, 200, 0.22);
+}
+
+.beacon-note-tag {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #E8BB72;
+  text-transform: uppercase;
+}
+
+.beacon-note-text {
+  font-size: 0.92rem;
+  line-height: 1.78;
+  color: #dce6e0;
+}
+
+.beacon-note-ta {
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(196, 204, 200, 0.16);
+  font-size: 0.86rem;
+  line-height: 1.82;
+  color: #bcc8c2;
+}
+
+.beacon-signature {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #E8BB72;
+}
+
+@media (max-width: 960px) {
+  .beacon-notes-grid {
+    grid-template-columns: 1fr;
+  }
+  .beacon-note--collab {
+    border-left: none;
+    border-top: 1px solid rgba(196, 204, 200, 0.22);
+  }
+  .guiding-tab,
+  .beacon-note {
+    padding: 1.45rem 1.35rem;
+  }
+}
 
 
 /* ==========================================================================
